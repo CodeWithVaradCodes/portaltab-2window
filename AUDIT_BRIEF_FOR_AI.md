@@ -13,7 +13,7 @@ This brief is evidence-based. Claims below come from files read in this session,
 - **Name:** PortalTab (2-Window Edition) — Script Wars 2026 Task 03
 - **What it is:** a single-page static web app opened in two side-by-side browser windows. A ball bounces inside each viewport and seamlessly hands off horizontally between windows via `BroadcastChannel`, preserving global alignment/velocity.
 - **Workspace:** `C:\Users\Administrator\Downloads\New folder (9)`
-- **Git repo:** initialized locally during this fix pass and committed (`6776887`, branch `master`, 10 files). No remote configured/pushed (no credentials/remote provided in this session).
+- **Git repo:** initialized locally during this fix pass and committed (latest `ddd2d74`, branch `master`). No remote configured/pushed (no credentials/remote provided in this session).
 - **Run locally (static server, required for ES modules/BroadcastChannel):**
   - `python -m http.server 8080`
   - Open `http://localhost:8080/` in **two** browser windows, same browser profile, not incognito, placed side-by-side.
