@@ -19,7 +19,7 @@ This brief is evidence-based. Claims below come from files read in this session,
   - Open `http://localhost:8080/` in **two** browser windows, same browser profile, not incognito, placed side-by-side.
 - **Run tests:**
   - `node test.mjs`
-- **Current test result (this session):** `11 passed, 0 failed`, exit code `0`.
+- **Current test result (this session):** `13 passed, 0 failed`, exit code `0`.
 - **Deploy target:** static site (Vercel/static host) — not deployed/verified in this session.
 
 ### Evidence (commands run)
@@ -38,7 +38,7 @@ PASS: simultaneous reset collision resolves to a single ball (deterministic tie-
 PASS: reclaims ball when peer disappears before ACK after handoff
 PASS: stale handoff from older epoch is ignored after reset
 
-=== RESULTS: 11 passed, 0 failed ===
+=== RESULTS: 13 passed, 0 failed ===
 ```
 
 Browser check (local server `http://localhost:8080/`, opened via browser tool): page title `PortalTab`, console error messages = **0** (checked after load). Screenshots captured (see section 5).
@@ -83,8 +83,8 @@ Captured locally on 2026-04-20 from `http://localhost:8080/` using the browser t
 | `style.css` | 4259 | 188 | Full-viewport layout, HUD/debug styling, glowing portal edge `.active` state |
 | `core.js` | 19069 | 618 | DOM-free simulation core (exports required functions/constants) |
 | `main.js` | 20216 | 593 | Browser glue: BC bus adapter, calibration, rAF loop, DPR canvas, input, HUD/debug, rendering |
-| `test.mjs` | 13783 | 334 | Node tests (`node:assert/strict`) + fake bus/sim harness |
-| `README.md` | 5735 | 74 | Setup, screenshots, Q1/Q2 answers, calibration note |
+| `test.mjs` | 22312 | 495 | Node tests (`node:assert/strict`) + fake bus/sim harness |
+| `README.md` | 5969 | 76 | Setup, screenshots, Q1/Q2 answers, calibration note |
 | `screenshots/ui-main.png` | 192077 | - | UI capture (main) |
 | `screenshots/ui-debug-hud.png` | 150373 | - | UI capture (debug HUD) |
 | `screenshots/ui-reset-spawn.png` | 149021 | - | UI capture (after reset) |
@@ -130,10 +130,10 @@ Constants: `HEARTBEAT_MS=400`, `PEER_TIMEOUT_MS=1200`, `SWEEP_MS=200`, `COOLDOWN
 
 - `win/view/bounds`: `{ left, top, width, height }` (screen px viewport origin/size)
 - `ball`: `{ x, y, vx, vy, r }` (local coords)
-- `handoff message`: `{ type:'handoff', from, tid, gx, gy, vx, vy, r }` (global coords for gx/gy)
+- `handoff message`: `{ type:'handoff', from, tid, gx, gy, vx, vy, r, epoch, epochBy }` (global coords for gx/gy; epoch fields guard stale post-reset handoffs)
 - `ack`: `{ type:'ack', from, tid }`
 - `bounds/hello`: `{ type:'bounds'|'hello', from, bounds }`
-- `reset`: `{ type:'reset', from, epoch }`
+- `reset`: `{ type:'reset', from, epoch, epochBy }` (epochBy used for deterministic same-number tie-break)
 - `bye`: `{ type:'bye', from }`
 - peer record: `{ id, bounds, lastSeenLocal }` in `peers` Map
 
@@ -192,7 +192,7 @@ const local = toLocal(view, { x: Number(msg.gx) || 0, y: Number(msg.gy) || 0 });
 
 - **Command:** `node test.mjs`
 - **Framework:** `node:assert/strict` only (single file).
-- **Result (this session):** 6 PASS, 0 FAIL, exit code 0.
+- **Result (this session):** 13 PASS, 0 FAIL, exit code 0.
 
 | Test | Intent |
 |---|---|
@@ -241,8 +241,9 @@ Look-alike areas to re-check:
 - **P2 fixed (stale handoff):** handoff messages carry `epoch`/`epochBy`; receiver ignores strictly older-epoch handoffs. Added test.
 - **P2 fixed (reclaim):** added explicit test for peer disappearance before ACK -> timeout reclaim (no duplicate/loss).
 - **P2 fixed (seenTid growth):** bounded `seenTids` pruning (`MAX_SEEN_TIDS=2000`).
-- **P2/P3 improved:** bounded physics substepping in `tick()` for long frames; added 1s backup `postBounds()` interval in `main.js` to keep heartbeat fresh if rAF is throttled.
-- **Docs updated:** README Q1/Q2 updated for epoch fields and corridor check; brief updated with new test output.
+- **P2 hardened:** malformed peer bounds (NaN/Infinity/zero/negative/missing) are ignored (`normalizeBounds` validation). `seenTids` pruning is now time-based (5 min) plus cap (2000).
+- **P2/P3 improved:** bounded physics substepping in `tick()` for long frames; added 1s backup `postBounds()` interval in `main.js` to keep heartbeat fresh if rAF is throttled; added BFCache `pageshow` re-announce.
+- **Docs updated:** README Q1/Q2 updated for epoch fields and corridor check; brief updated with new test output and regenerated inventory.
 
 ## 13) Audit checklist
 

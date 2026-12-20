@@ -228,6 +228,7 @@ export function createNode(opts) {
   const peers = new Map(); // id -> { id, bounds, lastSeenLocal }
   const seenTids = new Set();
   const seenTidQueue = []; // bounded pruning for long sessions
+  const seenTidTimes = new Map(); // tid -> local receive time (ms)
 
   let ball = null;
   let ghost = null; // { x,y,vx,vy,r, remainingS, tid, side }
@@ -256,16 +257,28 @@ export function createNode(opts) {
     return Number.isFinite(msgEpochN) && msgEpochN < localEpochN;
   }
 
+  function pruneSeenTids(tNow) {
+    const MAX_SEEN_TIDS = 2000;
+    const MAX_AGE_MS = 5 * 60 * 1000; // 5 minutes; keeps dedupe window while bounding memory
+    while (seenTidQueue.length > 0) {
+      const oldest = seenTidQueue[0];
+      const seenAt = seenTidTimes.get(oldest);
+      const tooMany = seenTidQueue.length > MAX_SEEN_TIDS;
+      const tooOld = seenAt !== undefined && (tNow - seenAt) > MAX_AGE_MS;
+      if (!tooMany && !tooOld) break;
+      seenTidQueue.shift();
+      seenTidTimes.delete(oldest);
+      seenTids.delete(oldest);
+    }
+  }
+
   function rememberTid(tid) {
     if (!tid || seenTids.has(tid)) return;
+    const t = now();
     seenTids.add(tid);
+    seenTidTimes.set(tid, t);
     seenTidQueue.push(tid);
-    // Bounded cleanup to avoid unbounded growth in long sessions.
-    const MAX_SEEN_TIDS = 2000;
-    while (seenTidQueue.length > MAX_SEEN_TIDS) {
-      const old = seenTidQueue.shift();
-      if (old) seenTids.delete(old);
-    }
+    pruneSeenTids(t);
   }
 
   function post(msg) {
@@ -399,12 +412,13 @@ export function createNode(opts) {
 
   function normalizeBounds(b) {
     if (!b || typeof b !== 'object') return null;
-    return {
-      left: Number(b.left) || 0,
-      top: Number(b.top) || 0,
-      width: Number(b.width) || 0,
-      height: Number(b.height) || 0,
-    };
+    const left = Number(b.left);
+    const top = Number(b.top);
+    const width = Number(b.width);
+    const height = Number(b.height);
+    if (!Number.isFinite(left) || !Number.isFinite(top) || !Number.isFinite(width) || !Number.isFinite(height)) return null;
+    if (width <= 0 || height <= 0) return null;
+    return { left, top, width, height };
   }
 
   function reclaimIfTargetGone(peerId) {

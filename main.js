@@ -433,6 +433,18 @@ window.addEventListener('pagehide', () => {
 window.addEventListener('beforeunload', () => {
   sendByeOnce();
 });
+window.addEventListener('pageshow', (e) => {
+  // If restored from BFCache, re-announce presence and resume heartbeats.
+  if (e && e.persisted) {
+    byeSent = false;
+    try {
+      node.start();
+      node.postBounds();
+    } catch {
+      // ignore
+    }
+  }
+});
 
 // --- Rendering ---
 function clear() {

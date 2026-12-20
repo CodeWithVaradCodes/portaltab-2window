@@ -561,5 +561,51 @@ test('stale handoff from older epoch is ignored after reset', () => {
   assert.equal(nodeB.ball, null, 'B should ignore stale handoff from older epoch');
 });
 
+// Test 12: leftward handoff also works (symmetry)
+test('leftward handoff transfers ball to left neighbour with preserved global Y', () => {
+  const sim = makeSim({ seed: 606, minLatency: 3, maxLatency: 7 });
+
+  const boundsA = { left: 808, top: 100, width: 800, height: 600 }; // right window
+  const boundsB = { left: 0, top: 140, width: 800, height: 600 };   // left window
+
+  const nodeA = sim.addNode({ id: 'A', getBounds: () => boundsA });
+  const nodeB = sim.addNode({ id: 'B', getBounds: () => boundsB });
+
+  nodeA.start();
+  nodeB.start();
+  sim.runFor(300, 16);
+
+  // Ball near left edge of A moving left.
+  nodeA.ball = { x: 1, y: 250, vx: -250, vy: 0, r: 20 };
+  nodeB.ball = null;
+  sim.runFor(1000, 16);
+
+  assert.equal(nodeA.ball, null, 'A should hand off left');
+  assert.ok(nodeB.ball, 'B should receive ball');
+  // global Y = 100+250=350; B local = 350-140 = 210
+  assert.ok(approx(nodeB.ball.y, 210), `Expected B local y 210, got ${nodeB.ball.y}`);
+  assert.ok(nodeB.ball.vx < 0, 'Velocity direction should be preserved');
+});
+
+// Test 13: malformed bounds messages are ignored (no crash, no bad peer)
+test('malformed bounds messages are ignored safely', () => {
+  const sim = makeSim({ seed: 707, minLatency: 3, maxLatency: 7 });
+  const boundsA = { left: 0, top: 0, width: 800, height: 600 };
+  const nodeA = sim.addNode({ id: 'A', getBounds: () => boundsA });
+  nodeA.start();
+  sim.runFor(50, 16);
+
+  // Missing/invalid bounds should not create a usable peer bounds entry.
+  nodeA.receive({ type: 'bounds', from: 'BAD1', bounds: { left: NaN, top: 0, width: 800, height: 600 } });
+  nodeA.receive({ type: 'bounds', from: 'BAD2', bounds: { left: 0, top: 0, width: 0, height: 600 } });
+  nodeA.receive({ type: 'bounds', from: 'BAD3', bounds: { left: 0, top: 0, width: -1, height: 600 } });
+  nodeA.receive({ type: 'bounds', from: 'BAD4', bounds: null });
+
+  assert.equal(nodeA.peers.get('BAD1')?.bounds ?? null, null, 'NaN bounds should be ignored');
+  assert.equal(nodeA.peers.get('BAD2')?.bounds ?? null, null, 'Zero-size bounds should be ignored');
+  assert.equal(nodeA.peers.get('BAD3')?.bounds ?? null, null, 'Negative-size bounds should be ignored');
+  assert.equal(nodeA.peers.get('BAD4')?.bounds ?? null, null, 'Null bounds should be ignored');
+});
+
 console.log(`\n=== RESULTS: ${passed} passed, ${failed} failed ===`);
 if (failed > 0) process.exit(1);
