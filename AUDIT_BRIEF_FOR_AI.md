@@ -13,7 +13,7 @@ This brief is evidence-based. Claims below come from files read in this session,
 - **Name:** PortalTab (2-Window Edition) — Script Wars 2026 Task 03
 - **What it is:** a single-page static web app opened in two side-by-side browser windows. A ball bounces inside each viewport and seamlessly hands off horizontally between windows via `BroadcastChannel`, preserving global alignment/velocity.
 - **Workspace:** `C:\Users\Administrator\Downloads\New folder (9)`
-- **Git repo:** **not a git repository** (verified: `git status` returned `fatal: not a git repository...`). No remote/commit/branch.
+- **Git repo:** initialized locally during this fix pass and committed (`6776887`, branch `master`, 10 files). No remote configured/pushed (no credentials/remote provided in this session).
 - **Run locally (static server, required for ES modules/BroadcastChannel):**
   - `python -m http.server 8080`
   - Open `http://localhost:8080/` in **two** browser windows, same browser profile, not incognito, placed side-by-side.
@@ -227,12 +227,22 @@ Look-alike areas to re-check:
 ## 12) Intentional deviations & judgment calls
 
 - **Calibration method differs from brief's sample but satisfies intent:** brief sample uses `screenY + (outerHeight-innerHeight)` chrome offset. Implementation uses mouse-event calibration (`e.screenX-e.clientX`, `e.screenY-e.clientY`) and stores offset from `screenX/Y`, with the same fallback before first event (`main.js:136-166`, `201-219`). This is more accurate across browser chrome differences; stated as a decision.
-- **Extra handoff field `r`:** handoff message includes `r` in addition to required `tid,gx,gy,vx,vy` (harmless extra field).
+- **Extra handoff fields:** handoff includes `r` (radius) and `epoch`/`epochBy` (stale-handoff/reset-ordering guard) in addition to required `tid,gx,gy,vx,vy`.
 - **Extra `from` field on all bus messages:** required for node identity/ignore-self; BroadcastChannel transport detail.
 - **No vertical handoff / no 3+ window support:** optional in brief; not implemented.
-- **No screenshots of real two-window handoff captured in this session:** automated tests cover handoff/alignment/dupes/timeouts; visual two-window capture not performed.
-- **Not browser-tested across two real OS windows in this session:** only single-tab browser smoke (load + console errors + screenshots) was performed.
-- **No git repo / no deploy URL:** workspace is not a git repo and no deployment was performed.
+- **No real two-OS-window side-by-side visual capture in this session:** automated tests cover handoff/alignment/dupes/timeouts/reset races; browser smoke was single-tab + console check.
+- **No deploy URL:** no Vercel/hosting credentials provided; local static server verified (`http://localhost:8080/`).
+- **Git repo:** initialized locally + committed; no remote configured/pushed.
+
+## 12.1) Post-audit fixes applied (this session)
+
+- **P1 fixed:** `stepBall()` now rejects handoff when the ball's global Y is outside the shared visible vertical corridor (`canHandoffToNeighbour`, `core.js`); edge behaves as normal wall bounce. Added tests for outside/inside corridor.
+- **P2 fixed (reset tie):** reset epochs now carry tie-break (`epochN`, `epochBy`); simultaneous same-number resets resolve deterministically to one surviving ball. Added test.
+- **P2 fixed (stale handoff):** handoff messages carry `epoch`/`epochBy`; receiver ignores strictly older-epoch handoffs. Added test.
+- **P2 fixed (reclaim):** added explicit test for peer disappearance before ACK -> timeout reclaim (no duplicate/loss).
+- **P2 fixed (seenTid growth):** bounded `seenTids` pruning (`MAX_SEEN_TIDS=2000`).
+- **P2/P3 improved:** bounded physics substepping in `tick()` for long frames; added 1s backup `postBounds()` interval in `main.js` to keep heartbeat fresh if rAF is throttled.
+- **Docs updated:** README Q1/Q2 updated for epoch fields and corridor check; brief updated with new test output.
 
 ## 13) Audit checklist
 
@@ -336,7 +346,9 @@ In the same synchronous call, `createNode(...).tick()` executes the handoff (`ex
   gy,   // global screen Y (px)
   vx,   // velocity X (px/s)
   vy,   // velocity Y (px/s)
-  r     // ball radius (extra field)
+  r,    // ball radius (extra field)
+  epoch,   // reset epoch number (stale-handoff guard)
+  epochBy  // epoch writer id (tie-break / stale-handoff guard)
 }
 ```
 
@@ -354,7 +366,7 @@ On each `requestAnimationFrame` frame, `main.js` computes `dt`, polls/broadcasts
 
 1. Sweeps peers by local receive time (heartbeat timeout) and sends heartbeat bounds on schedule.
 2. Calls `stepBall(ball, dt, view, neighbours, state)` with current local ball state and adjacent neighbours from `findNeighbour(...)`.
-3. If the leading edge crosses the edge toward a valid neighbour (and `cooldownRemaining <= 0` and no `pendingHandoff`), `stepBall(...)` returns `{ ball: null, handoff: {gx,gy,vx,vy,...} }`.
+3. If the leading edge crosses the edge toward a valid neighbour, the ball's global Y is inside the shared visible vertical corridor (`max(topA,topB)+r .. min(bottomA,bottomB)-r`), and `cooldownRemaining <= 0` with no `pendingHandoff`, `stepBall(...)` returns `{ ball: null, handoff: {gx,gy,vx,vy,...} }`.
 4. In the same synchronous tick, `executeHandoff(...)`:
    - creates a unique `tid`
    - creates a collision-free local ghost (linear, ~`(2r+gap)/|vx|` seconds)
@@ -380,4 +392,5 @@ It stores the offset from `window.screenX/window.screenY` in localStorage (try/c
 - `top = screenY + (outerHeight - innerHeight)`
 
 This is used by `getViewportBounds()` -> `createNode(...getBounds)` and is critical for `toGlobal()/toLocal()` and `findNeighbour()` gap/overlap math.
+
 ````
