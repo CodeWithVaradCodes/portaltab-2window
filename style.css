@@ -1,0 +1,212 @@
+:root {
+  --bg: #0b1020;
+  --bg2: #121a33;
+  --panel: rgba(18, 26, 51, 0.82);
+  --panel-border: rgba(120, 160, 255, 0.25);
+  --text: #e8eeff;
+  --muted: #a9b7df;
+  --accent: #7cf7d4;
+  --accent2: #7aa2ff;
+  --danger: #ff7a9e;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at top, #18244a 0%, var(--bg) 55%, #060912 100%);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+#portal-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* HUD */
+.hud {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  min-width: 260px;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 14px 16px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 10;
+  user-select: none;
+}
+
+.hud-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: 10px;
+  color: #ffffff;
+}
+
+.hud-row {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 6px 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.hud-label {
+  color: var(--muted);
+  min-width: 52px;
+}
+
+.hud-value {
+  color: var(--text);
+  word-break: break-word;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-hint {
+  color: var(--muted);
+  margin-top: 10px;
+  margin-bottom: 12px;
+  display: block;
+}
+
+kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.08);
+  color: #fff;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid rgba(124, 247, 212, 0.45);
+  background: linear-gradient(180deg, rgba(124, 247, 212, 0.18), rgba(124, 247, 212, 0.08));
+  color: #dffff6;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+  width: 100%;
+}
+
+.btn:hover {
+  background: linear-gradient(180deg, rgba(124, 247, 212, 0.28), rgba(124, 247, 212, 0.12));
+  border-color: rgba(124, 247, 212, 0.75);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--accent2);
+  outline-offset: 2px;
+}
+
+/* Portal edges */
+.portal-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  z-index: 5;
+}
+
+.portal-edge-left {
+  left: 0;
+  background: linear-gradient(90deg, rgba(124, 247, 212, 0.95) 0%, rgba(124, 247, 212, 0.25) 35%, rgba(124, 247, 212, 0.0) 100%);
+  box-shadow: 0 0 18px rgba(124, 247, 212, 0.75), 0 0 40px rgba(124, 247, 212, 0.35);
+}
+
+.portal-edge-right {
+  right: 0;
+  background: linear-gradient(270deg, rgba(122, 162, 255, 0.95) 0%, rgba(122, 162, 255, 0.25) 35%, rgba(122, 162, 255, 0.0) 100%);
+  box-shadow: 0 0 18px rgba(122, 162, 255, 0.75), 0 0 40px rgba(122, 162, 255, 0.35);
+}
+
+.portal-edge.active {
+  opacity: 1;
+}
+
+/* Debug HUD */
+.debug-hud {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: min(520px, calc(100vw - 32px));
+  max-height: min(50vh, 420px);
+  overflow: auto;
+  padding: 12px 14px;
+  background: rgba(7, 10, 20, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  z-index: 20;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+.debug-hud[hidden] {
+  display: none !important;
+}
+
+.debug-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #d7e3ff;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.debug-content {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #cfe0ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .hud {
+    min-width: 0;
+    width: calc(100vw - 32px);
+  }
+  .debug-hud {
+    left: 16px;
+    right: 16px;
+    width: auto;
+  }
+}

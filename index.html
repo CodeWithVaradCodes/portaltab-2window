@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PortalTab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="portal-canvas" aria-label="PortalTab simulation canvas"></canvas>
+
+    <div id="portal-edge-left" class="portal-edge portal-edge-left" aria-hidden="true"></div>
+    <div id="portal-edge-right" class="portal-edge portal-edge-right" aria-hidden="true"></div>
+
+    <div id="hud" class="hud">
+      <div class="hud-title">PortalTab</div>
+      <div class="hud-row"><span class="hud-label">Window</span> <span id="window-id" class="hud-value">-</span></div>
+      <div class="hud-row"><span class="hud-label">Peer</span> <span id="peer-status" class="hud-value">searching...</span></div>
+      <div class="hud-row hud-hint">Click + flick the ball. Press <kbd>D</kbd> for debug.</div>
+      <button id="reset-spawn-btn" class="btn" type="button">Reset / Spawn Ball</button>
+    </div>
+
+    <div id="debug-hud" class="debug-hud" hidden>
+      <div class="debug-title">Debug HUD (D to toggle)</div>
+      <pre id="debug-hud-content" class="debug-content"></pre>
+    </div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
