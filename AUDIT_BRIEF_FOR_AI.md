@@ -13,7 +13,7 @@ This brief is evidence-based. Claims below come from files read in this session,
 - **Name:** PortalTab (2-Window Edition) — Script Wars 2026 Task 03
 - **What it is:** a single-page static web app opened in two side-by-side browser windows. A ball bounces inside each viewport and seamlessly hands off horizontally between windows via `BroadcastChannel`, preserving global alignment/velocity.
 - **Workspace:** `C:\Users\Administrator\Downloads\New folder (9)`
-- **Git repo:** initialized locally during this fix pass and committed (latest `ddd2d74`, branch `master`). No remote configured/pushed (no credentials/remote provided in this session).
+- **Git repo:** GitHub repo pushed (`CodeWithVaradCodes/portaltab-2window`, `master`) and deployed to GitHub Pages.
 - **Run locally (static server, required for ES modules/BroadcastChannel):**
   - `python -m http.server 8080`
   - Open `http://localhost:8080/` in **two** browser windows, same browser profile, not incognito, placed side-by-side.
@@ -231,7 +231,7 @@ Look-alike areas to re-check:
 - **Extra `from` field on all bus messages:** required for node identity/ignore-self; BroadcastChannel transport detail.
 - **No vertical handoff / no 3+ window support:** optional in brief; not implemented.
 - **No real two-OS-window side-by-side visual capture in this session:** automated tests cover handoff/alignment/dupes/timeouts/reset races; browser smoke was single-tab + console check.
-- **No deploy URL:** no Vercel/hosting credentials provided; local static server verified (`http://localhost:8080/`).
+- **Deployment:** GitHub Pages live at https://codewithvaradcodes.github.io/portaltab-2window/ (repo: https://github.com/CodeWithVaradCodes/portaltab-2window). Local static server also verified (`http://localhost:8080/`).
 - **Git repo:** initialized locally + committed; no remote configured/pushed.
 
 ## 12.1) Post-audit fixes applied (this session)
@@ -241,7 +241,7 @@ Look-alike areas to re-check:
 - **P2 fixed (stale handoff):** handoff messages carry `epoch`/`epochBy`; receiver ignores strictly older-epoch handoffs. Added test.
 - **P2 fixed (reclaim):** added explicit test for peer disappearance before ACK -> timeout reclaim (no duplicate/loss).
 - **P2 fixed (seenTid growth):** bounded `seenTids` pruning (`MAX_SEEN_TIDS=2000`).
-- **P2 hardened:** malformed peer bounds (NaN/Infinity/zero/negative/missing) are ignored (`normalizeBounds` validation). `seenTids` pruning is now time-based (5 min) plus cap (2000).
+- **P2 hardened:** malformed peer bounds (NaN/Infinity/zero/negative/missing) are ignored (`normalizeBounds` validation). `seenTids` pruning is now time-based (5 min) plus cap (2000). Calibration stores DPR and is invalidated on DPR/zoom change (`main.js`).
 - **P2/P3 improved:** bounded physics substepping in `tick()` for long frames; added 1s backup `postBounds()` interval in `main.js` to keep heartbeat fresh if rAF is throttled; added BFCache `pageshow` re-announce.
 - **Docs updated:** README Q1/Q2 updated for epoch fields and corridor check; brief updated with new test output and regenerated inventory.
 
@@ -288,15 +288,22 @@ Look-alike areas to re-check:
 
 PortalTab is a pure Vanilla HTML/CSS/JavaScript demo where a moving ball seamlessly travels between two side-by-side browser windows. The simulation core is DOM-free and testable in Node; the browser UI only wires DOM/events to the core.
 
-## Screenshots (local UI capture)
+## Live demo / deployment
 
-Captured from `http://localhost:8080/` (local static server) on 2026-04-20. Console errors: 0 (checked via browser console after load).
+- **GitHub repo:** https://github.com/CodeWithVaradCodes/portaltab-2window
+- **GitHub Pages:** https://codewithvaradcodes.github.io/portaltab-2window/
+
+## Screenshots (browser smoke capture)
+
+Captured from `http://localhost:8080/` on 2026-12-20. Console errors: 0 (checked via browser console after load). Two-tab BC smoke also confirmed peer discovery (`connected (1)...`) with 0 console errors.
 
 ![PortalTab main view](screenshots/ui-main.png)
 
-![PortalTab with debug HUD open (D)](screenshots/ui-debug-hud.png)
+![PortalTab second tab connected peer (BroadcastChannel discovery)](screenshots/ui-connected-peer.png)
 
-![PortalTab after Reset / Spawn Ball](screenshots/ui-reset-spawn.png)
+![PortalTab debug HUD open (D)](screenshots/ui-debug-hud.png)
+
+> Manual 2-window demo (required for full visual proof): open the live/local URL in two side-by-side OS windows (same profile), click each window once to calibrate, place one lower than the other, then flick the ball A->B and B->A and record. Automated tests cover handoff/alignment/dupes/reset/timeout logic; browser smoke confirms BC peer discovery.
 
 ## Setup (open two side-by-side windows)
 

@@ -2,15 +2,22 @@
 
 PortalTab is a pure Vanilla HTML/CSS/JavaScript demo where a moving ball seamlessly travels between two side-by-side browser windows. The simulation core is DOM-free and testable in Node; the browser UI only wires DOM/events to the core.
 
-## Screenshots (local UI capture)
+## Live demo / deployment
 
-Captured from `http://localhost:8080/` (local static server) on 2026-04-20. Console errors: 0 (checked via browser console after load).
+- **GitHub repo:** https://github.com/CodeWithVaradCodes/portaltab-2window
+- **GitHub Pages:** https://codewithvaradcodes.github.io/portaltab-2window/
+
+## Screenshots (browser smoke capture)
+
+Captured from `http://localhost:8080/` on 2026-12-20. Console errors: 0 (checked via browser console after load). Two-tab BC smoke also confirmed peer discovery (`connected (1)...`) with 0 console errors.
 
 ![PortalTab main view](screenshots/ui-main.png)
 
-![PortalTab with debug HUD open (D)](screenshots/ui-debug-hud.png)
+![PortalTab second tab connected peer (BroadcastChannel discovery)](screenshots/ui-connected-peer.png)
 
-![PortalTab after Reset / Spawn Ball](screenshots/ui-reset-spawn.png)
+![PortalTab debug HUD open (D)](screenshots/ui-debug-hud.png)
+
+> Manual 2-window demo (required for full visual proof): open the live/local URL in two side-by-side OS windows (same profile), click each window once to calibrate, place one lower than the other, then flick the ball A->B and B->A and record. Automated tests cover handoff/alignment/dupes/reset/timeout logic; browser smoke confirms BC peer discovery.
 
 ## Setup (open two side-by-side windows)
 

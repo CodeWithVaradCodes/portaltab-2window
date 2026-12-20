@@ -42,14 +42,31 @@ function loadCalibration() {
   if (typeof raw !== 'string' || !raw) return null;
   const parsed = safeJsonParse(raw);
   if (!parsed.ok || !parsed.value || typeof parsed.value !== 'object') return null;
-  const { offsetX, offsetY } = parsed.value;
+  const { offsetX, offsetY, dpr } = parsed.value;
   if (!Number.isFinite(offsetX) || !Number.isFinite(offsetY)) return null;
-  return { offsetX, offsetY };
+  const savedDpr = Number.isFinite(dpr) ? dpr : null;
+  return { offsetX, offsetY, dpr: savedDpr };
 }
 
 function saveCalibration(cal) {
   if (!cal || !Number.isFinite(cal.offsetX) || !Number.isFinite(cal.offsetY)) return;
-  safeLocalStorageSet(STORAGE_KEY, JSON.stringify({ offsetX: cal.offsetX, offsetY: cal.offsetY }));
+  const payload = {
+    offsetX: cal.offsetX,
+    offsetY: cal.offsetY,
+    dpr: Number(window.devicePixelRatio) || 1,
+    innerWidth: Number(window.innerWidth) || 0,
+    innerHeight: Number(window.innerHeight) || 0,
+  };
+  safeLocalStorageSet(STORAGE_KEY, JSON.stringify(payload));
+}
+
+function isCalibrationStale(cal) {
+  if (!cal || !Number.isFinite(cal.offsetX) || !Number.isFinite(cal.offsetY)) return true;
+  const currentDpr = Number(window.devicePixelRatio) || 1;
+  const savedDpr = Number.isFinite(cal.dpr) ? cal.dpr : null;
+  // If we know the saved DPR, invalidate when zoom/DPR changes.
+  if (savedDpr !== null && Math.abs(savedDpr - currentDpr) > 0.01) return true;
+  return false;
 }
 
 function makeId() {
@@ -131,6 +148,9 @@ const bus = createBus();
 const nodeId = makeId();
 
 let calibration = loadCalibration();
+if (calibration && isCalibrationStale(calibration)) {
+  calibration = null;
+}
 let hasCalibration = !!calibration;
 
 function getViewportBounds() {
@@ -208,7 +228,11 @@ function calibrateFromMouseEvent(e) {
   const offsetX = ox - (Number(window.screenX) || 0);
   const offsetY = oy - (Number(window.screenY) || 0);
   if (!Number.isFinite(offsetX) || !Number.isFinite(offsetY)) return;
-  calibration = { offsetX, offsetY };
+  calibration = {
+    offsetX,
+    offsetY,
+    dpr: Number(window.devicePixelRatio) || 1,
+  };
   hasCalibration = true;
   saveCalibration(calibration);
 }
@@ -231,6 +255,11 @@ function boundsKey(b) {
 }
 
 function pollBoundsAndBroadcastOnChange() {
+  // Invalidate stale calibration after browser zoom/DPR changes.
+  if (calibration && isCalibrationStale(calibration)) {
+    calibration = null;
+    hasCalibration = false;
+  }
   const b = getViewportBounds();
   const key = boundsKey(b);
   if (key !== lastBoundsKey) {
