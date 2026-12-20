@@ -7,17 +7,18 @@ PortalTab is a pure Vanilla HTML/CSS/JavaScript demo where a moving ball seamles
 - **GitHub repo:** https://github.com/CodeWithVaradCodes/portaltab-2window
 - **GitHub Pages:** https://codewithvaradcodes.github.io/portaltab-2window/
 
-## Screenshots (browser smoke capture)
+## Screenshots
 
 Captured from `http://localhost:8080/` on 2026-12-20. Console errors: 0 (checked via browser console after load). Two-tab BC smoke also confirmed peer discovery (`connected (1)...`) with 0 console errors.
+
+<!-- Demo embed (add file as screenshots/portaltab-demo.gif or .mp4): -->
+<!-- ![PortalTab real two-window demo](screenshots/portaltab-demo.gif) -->
 
 ![PortalTab main view](screenshots/ui-main.png)
 
 ![PortalTab second tab connected peer (BroadcastChannel discovery)](screenshots/ui-connected-peer.png)
 
 ![PortalTab debug HUD open (D)](screenshots/ui-debug-hud.png)
-
-> Manual 2-window demo (required for full visual proof): open the live/local URL in two side-by-side OS windows (same profile), click each window once to calibrate, place one lower than the other, then flick the ball A->B and B->A and record. Automated tests cover handoff/alignment/dupes/reset/timeout logic; browser smoke confirms BC peer discovery.
 
 ## Setup (open two side-by-side windows)
 
@@ -114,3 +115,9 @@ It stores the offset from `window.screenX/window.screenY` in localStorage (try/c
 - `top = screenY + (outerHeight - innerHeight)`
 
 This is used by `getViewportBounds()` -> `createNode(...getBounds)` and is critical for `toGlobal()/toLocal()` and `findNeighbour()` gap/overlap math.
+
+## Known limitations
+
+- The receiver clamps the ball fully inside its viewport on arrival (`core.js` `handleHandoff`), so at very low speeds the ball appears about `2r+gap` ahead of where it left while the sender's ghost fades.
+- If the window holding the ball is closed, the ball is lost; use **Reset / Spawn Ball**.
+- Windows must be the same browser profile and not incognito; click each window once to calibrate.
