@@ -11,8 +11,9 @@ PortalTab is a pure Vanilla HTML/CSS/JavaScript demo where a moving ball seamles
 
 Captured from `http://localhost:8080/` on 2026-12-20. Console errors: 0 (checked via browser console after load). Two-tab BC smoke also confirmed peer discovery (`connected (1)...`) with 0 console errors.
 
-<!-- Demo embed (add file as screenshots/portaltab-demo.gif or .mp4): -->
-<!-- ![PortalTab real two-window demo](screenshots/portaltab-demo.gif) -->
+<video src="screenshots/portaltab-demo.mp4" controls muted playsinline width="900"></video>
+
+[Direct demo video](screenshots/portaltab-demo.mp4)
 
 ![PortalTab main view](screenshots/ui-main.png)
 
